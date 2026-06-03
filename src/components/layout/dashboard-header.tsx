@@ -1,29 +1,43 @@
-import { Bell, Search } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import type { User } from "@supabase/supabase-js";
+import { getAvatarUrl, getDisplayName } from "@/lib/supabase/auth";
+import { AuthButton } from "@/components/auth/auth-button";
+import { UserAvatar } from "@/components/auth/user-avatar";
 
-export function DashboardHeader() {
+type DashboardHeaderProps = {
+  user: User;
+};
+
+export function DashboardHeader({ user }: DashboardHeaderProps) {
+  const displayName = getDisplayName(user);
+  const username =
+    user.user_metadata?.user_name ||
+    user.user_metadata?.preferred_username ||
+    user.email?.split("@")[0] ||
+    "github";
+  const avatarUrl = getAvatarUrl(user);
+
   return (
-    <header className="sticky top-0 z-20 border-b border-white/8 bg-slate-950/70 backdrop-blur">
-      <div className="flex h-16 items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-white/8 bg-white/4 px-4 py-2">
-          <Search className="h-4 w-4 text-slate-400" />
-          <input
-            className="w-full bg-transparent text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none"
-            placeholder="Search projects, deployments, logs..."
-            aria-label="Search"
-          />
-        </div>
-        <Button variant="ghost" size="icon" aria-label="Notifications">
-          <Bell className="h-4 w-4" />
-        </Button>
-        <div className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/4 px-3 py-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-300">
+    <header className="border-b border-white/10 bg-slate-950/75 backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-sky-400/20 bg-sky-500/10 text-sm font-semibold text-sky-300 shadow-soft">
             FF
           </div>
-          <div className="hidden sm:block">
-            <p className="text-sm font-medium">Founder's Workspace</p>
-            <p className="text-xs text-slate-400">Admin</p>
+          <div>
+            <p className="text-xs uppercase tracking-[0.32em] text-slate-500">FlowForge</p>
+            <h1 className="mt-1 font-display text-xl font-semibold tracking-tight text-white">
+              Dashboard
+            </h1>
           </div>
+        </div>
+
+        <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-3 py-2 shadow-soft">
+          <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+          <div className="hidden min-w-0 sm:block">
+            <p className="truncate text-sm font-medium text-white">{displayName}</p>
+            <p className="truncate text-xs text-slate-400">@{username}</p>
+          </div>
+          <AuthButton mode="logout" showFeedback={false} />
         </div>
       </div>
     </header>

@@ -1,10 +1,10 @@
 import type { Session, User } from "@supabase/supabase-js";
-import { getAuthenticatedSession, getAuthenticatedUser } from "./auth";
+import { getCurrentUser, getSession } from "./server";
 
 export async function getCurrentSession(): Promise<Session | null> {
-  return getAuthenticatedSession();
+  return getSession();
 }
 
 export async function getCurrentSessionUser(): Promise<User | null> {
-  return getAuthenticatedUser();
+  return getCurrentUser();
 }

@@ -1,22 +1,44 @@
-import type { Session, User } from "@supabase/supabase-js";
-import { createSupabaseServerClient, getCurrentUser, getSession } from "./server";
+import type { User } from "@supabase/supabase-js";
+import { createSupabaseBrowserClient } from "./client";
 
-export async function getAuthenticatedUser(): Promise<User | null> {
-  return getCurrentUser();
+export function getDisplayName(user: User | null | undefined) {
+  if (!user) return "Guest";
+
+  return (
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    user.user_metadata?.preferred_username ||
+    user.user_metadata?.user_name ||
+    user.email?.split("@")[0] ||
+    "GitHub User"
+  );
 }
 
-export async function getAuthenticatedSession(): Promise<Session | null> {
-  return getSession();
+export function getAvatarUrl(user: User | null | undefined) {
+  return user?.user_metadata?.avatar_url ?? null;
 }
 
-export async function requireAuthenticatedUser() {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
-  return user;
+export function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 }
 
-export function getSupabaseAuth() {
-  return createSupabaseServerClient().auth;
+export async function signInWithGithub(redirectTo: string) {
+  const supabase = createSupabaseBrowserClient();
+
+  return supabase.auth.signInWithOAuth({
+    provider: "github",
+    options: {
+      redirectTo
+    }
+  });
+}
+
+export async function signOutUser() {
+  const supabase = createSupabaseBrowserClient();
+  return supabase.auth.signOut();
 }

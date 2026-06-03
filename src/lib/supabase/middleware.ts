@@ -5,24 +5,16 @@ import type { Database } from "@/types/supabase";
 
 function getRequiredEnv(name: "NEXT_PUBLIC_SUPABASE_URL" | "NEXT_PUBLIC_SUPABASE_ANON_KEY") {
   const value = process.env[name];
+
   if (!value) {
     throw new Error(`Missing required environment variable: ${name}`);
   }
+
   return value;
 }
 
-/**
- * Refreshes the user's session cookies on every request that passes through middleware.
- * This keeps App Router pages and server actions synchronized with Supabase auth state.
- */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({
-    request: {
-      headers: request.headers
-    }
-  });
-
-  const supabase = createServerClient<Database>(
+function createSupabaseResponseClient(request: NextRequest, response: NextResponse) {
+  return createServerClient<Database>(
     getRequiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
     getRequiredEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY"),
     {
@@ -31,29 +23,31 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.get(name)?.value;
         },
         set(name, value, options: CookieOptions) {
-          request.cookies.set({ name, value, ...options });
-          response = NextResponse.next({
-            request: {
-              headers: request.headers
-            }
-          });
           response.cookies.set({ name, value, ...options });
         },
-        remove(name, options: CookieOptions) {
-          request.cookies.set({ name, value: "", ...options, maxAge: 0 });
-          response = NextResponse.next({
-            request: {
-              headers: request.headers
-            }
-          });
-          response.cookies.set({ name, value: "", ...options, maxAge: 0 });
+        remove(name) {
+          request.cookies.delete(name);
+          response.cookies.delete(name);
         }
       }
     }
   );
+}
 
-  // Force token refresh when needed so server-rendered pages see an up-to-date session.
-  await supabase.auth.getUser();
+export async function GET(request: NextRequest) {
+  const nextUrl = new URL(request.url);
+  const code = nextUrl.searchParams.get("code");
+  const nextPath = nextUrl.searchParams.get("next");
+  const destination = nextPath?.startsWith("/") ? nextPath : "/dashboard";
+
+  const response = NextResponse.redirect(new URL(destination, request.url));
+
+  if (!code) {
+    return response;
+  }
+
+  const supabase = createSupabaseResponseClient(request, response);
+  await supabase.auth.exchangeCodeForSession(code);
 
   return response;
 }

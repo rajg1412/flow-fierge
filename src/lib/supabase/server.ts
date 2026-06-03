@@ -17,8 +17,8 @@ function getRequiredEnv(name: "NEXT_PUBLIC_SUPABASE_URL" | "NEXT_PUBLIC_SUPABASE
  * Server client for RSC, server actions, and route handlers.
  * Uses cookie-based session access so auth stays aligned with the current request.
  */
-export const createSupabaseServerClient = cache((): SupabaseClient<Database> => {
-  const cookieStore = cookies();
+export const createSupabaseServerClient = cache(async (): Promise<SupabaseClient<Database>> => {
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(
     getRequiredEnv("NEXT_PUBLIC_SUPABASE_URL"),
@@ -30,7 +30,7 @@ export const createSupabaseServerClient = cache((): SupabaseClient<Database> => 
         },
         set(name, value, options: CookieOptions) {
           try {
-            cookieStore.set({ name, value, ...options });
+            (cookieStore as any).set({ name, value, ...options });
           } catch {
             // RSC may call into this helper in a read-only cookie context.
             // Middleware is responsible for refreshing session cookies.
@@ -38,9 +38,13 @@ export const createSupabaseServerClient = cache((): SupabaseClient<Database> => 
         },
         remove(name, options: CookieOptions) {
           try {
-            cookieStore.set({ name, value: "", ...options, maxAge: 0 });
+            (cookieStore as any).delete(name);
           } catch {
-            // Ignore cookie mutation failures in non-mutable contexts.
+            try {
+              (cookieStore as any).set({ name, value: "", ...options, maxAge: 0 });
+            } catch {
+              // Ignore cookie mutation failures in non-mutable contexts.
+            }
           }
         }
       }
@@ -50,7 +54,7 @@ export const createSupabaseServerClient = cache((): SupabaseClient<Database> => 
 
 export async function getCurrentUser(): Promise<User | null> {
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.auth.getUser();
 
     if (error) return null;
@@ -62,7 +66,7 @@ export async function getCurrentUser(): Promise<User | null> {
 
 export async function getSession() {
   try {
-    const supabase = createSupabaseServerClient();
+    const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.auth.getSession();
 
     if (error) return null;
