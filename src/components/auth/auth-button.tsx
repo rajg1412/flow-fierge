@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -30,8 +30,9 @@ export function AuthButton({
       setError(null);
 
       if (mode === "login") {
-        const callbackUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
-        const { error: signInError } = await signInWithGithub(callbackUrl);
+        const callbackUrl = new URL("/auth/callback", window.location.origin);
+        callbackUrl.searchParams.set("next", redirectTo);
+        const { error: signInError } = await signInWithGithub(callbackUrl.toString());
 
         if (signInError) {
           setError(signInError.message);
@@ -63,15 +64,21 @@ export function AuthButton({
         className={cn(
           "gap-2",
           mode === "login" &&
-            "h-12 w-full rounded-2xl text-base shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_20px_40px_-20px_rgba(14,165,233,0.55)]",
-          mode === "logout" && "h-10 rounded-full px-4 text-sm"
+            "h-12 w-full rounded-2xl bg-white text-slate-950 shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_20px_40px_-20px_rgba(14,165,233,0.55)] hover:bg-slate-100",
+          mode === "logout" &&
+            "h-10 rounded-full border border-white/10 bg-white/5 px-4 text-sm text-white hover:bg-white/10"
         )}
         variant={mode === "login" ? "default" : "secondary"}
       >
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/10 text-[10px] font-semibold uppercase tracking-[0.18em] text-current">
-          {mode === "login" ? "GH" : "OUT"}
+        <span
+          className={cn(
+            "flex h-4 w-4 items-center justify-center rounded-full border border-current/20 text-[9px] font-semibold uppercase tracking-[0.14em]",
+            isPending ? "animate-pulse" : mode === "login" ? "bg-slate-950 text-white" : "bg-white/10 text-white"
+          )}
+        >
+          {isPending ? "" : mode === "login" ? "GH" : "OUT"}
         </span>
-        <span>{actionLabel}</span>
+        <span>{isPending ? (mode === "login" ? "Connecting..." : "Signing out...") : actionLabel}</span>
       </Button>
       {showFeedback && error ? <p className="text-sm text-rose-300">{error}</p> : null}
     </div>

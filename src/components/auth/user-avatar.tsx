@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils/cn";
+﻿import { cn } from "@/lib/utils/cn";
 import { getInitials } from "@/lib/supabase/auth";
 
 type UserAvatarProps = {
@@ -15,6 +15,8 @@ export function UserAvatar({ name, avatarUrl, className }: UserAvatarProps) {
       <img
         src={avatarUrl}
         alt={name}
+        loading="lazy"
+        decoding="async"
         className={cn(
           "h-10 w-10 rounded-full border border-white/10 object-cover shadow-soft",
           className

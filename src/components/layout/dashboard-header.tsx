@@ -1,4 +1,4 @@
-import type { User } from "@supabase/supabase-js";
+﻿import type { User } from "@supabase/supabase-js";
 import { getAvatarUrl, getDisplayName } from "@/lib/supabase/auth";
 import { AuthButton } from "@/components/auth/auth-button";
 import { UserAvatar } from "@/components/auth/user-avatar";
@@ -32,12 +32,13 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
         </div>
 
         <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-3 py-2 shadow-soft">
-          <UserAvatar name={displayName} avatarUrl={avatarUrl} />
-          <div className="hidden min-w-0 sm:block">
-            <p className="truncate text-sm font-medium text-white">{displayName}</p>
-            <p className="truncate text-xs text-slate-400">@{username}</p>
+          <div className="hidden sm:block">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-slate-500">Signed in</p>
+            <p className="max-w-[12rem] truncate text-sm font-medium text-white">{displayName}</p>
+            <p className="max-w-[12rem] truncate text-xs text-slate-400">@{username}</p>
           </div>
-          <AuthButton mode="logout" showFeedback={false} />
+          <UserAvatar name={displayName} avatarUrl={avatarUrl} />
+          <AuthButton mode="logout" showFeedback={false} label="Log out" />
         </div>
       </div>
     </header>

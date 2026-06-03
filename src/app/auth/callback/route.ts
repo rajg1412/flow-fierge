@@ -4,7 +4,9 @@ import type { CookieOptions } from "@supabase/ssr";
 import type { Database } from "@/types/supabase";
 
 function getRequiredEnv(name: "NEXT_PUBLIC_SUPABASE_URL" | "NEXT_PUBLIC_SUPABASE_ANON_KEY") {
-  const value = process.env[name];
+  const value = name === "NEXT_PUBLIC_SUPABASE_URL"
+    ? process.env.NEXT_PUBLIC_SUPABASE_URL
+    : process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!value) {
     throw new Error(`Missing required environment variable: ${name}`);
@@ -39,15 +41,19 @@ export async function GET(request: NextRequest) {
   const code = nextUrl.searchParams.get("code");
   const nextPath = nextUrl.searchParams.get("next");
   const destination = nextPath?.startsWith("/") ? nextPath : "/dashboard";
-
-  const response = NextResponse.redirect(new URL(destination, request.url));
+  const redirectUrl = new URL(destination, request.url);
 
   if (!code) {
-    return response;
+    return NextResponse.redirect(redirectUrl);
   }
 
+  const response = NextResponse.redirect(redirectUrl);
   const supabase = createSupabaseResponseClient(request, response);
-  await supabase.auth.exchangeCodeForSession(code);
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+  if (error) {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
 
   return response;
 }

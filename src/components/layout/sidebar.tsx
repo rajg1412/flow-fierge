@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Bolt, Box, LayoutGrid, Settings, Github } from "lucide-react";
+﻿import Link from "next/link";
+import { Bolt, Box, Github, LayoutGrid, Settings } from "lucide-react";
 
 const navigation = [
   { label: "Overview", href: "/dashboard", icon: LayoutGrid },
@@ -10,7 +10,7 @@ const navigation = [
 
 export function Sidebar() {
   return (
-    <aside className="hidden w-72 shrink-0 border-r border-white/8 bg-slate-950/60 px-4 py-6 backdrop-blur xl:flex xl:flex-col">
+    <aside className="hidden w-72 shrink-0 border-r border-white/10 bg-slate-950/70 px-4 py-6 backdrop-blur xl:flex xl:flex-col">
       <div className="flex items-center gap-3 px-3 pb-8">
         <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
           <Github className="h-5 w-5 text-sky-400" />
@@ -37,7 +37,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-auto rounded-2xl border border-white/8 bg-white/4 p-4">
+      <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4">
         <p className="text-sm font-medium text-white">Foundation ready</p>
         <p className="mt-1 text-sm text-slate-400">
           Scalable App Router structure with reusable components and dark SaaS styling.
